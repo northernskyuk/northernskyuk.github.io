@@ -6,10 +6,98 @@ body {
     justify-content: center;
     align-items: center;
     height: 100vh;
-    background-color: #111; /* Dark background */
-    color: #f0f0f0; /* Light text color for readability */
-    font-family: sans-serif;
+    background: #101517;
+    color: #eff6f7;
+    font-family: system-ui, sans-serif;
 }
+
+#spotifySignIn,
+#spotifySignInButtons {
+    display: none;
+}
+
+.jubeat-cabinet[data-sign-in] :is(#defaultDisplay, #textInputDisplay, #mainButtonSection, #searchButtonSection, #resultsButtonSection) {
+    display: none !important;
+}
+
+.jubeat-cabinet[data-sign-in] #spotifySignInButtons {
+    display: grid;
+}
+
+#spotifySignIn {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 28px;
+    gap: 24px;
+    align-items: center;
+    border: 1px solid #35515a;
+    border-top: 3px solid #63e5f5;
+    border-radius: 12px;
+    background: #1a2428;
+    box-shadow: 0 12px 24px #0004;
+}
+
+.jubeat-cabinet[data-sign-in] #spotifySignIn {
+    display: flex;
+}
+
+.spotify-sign-in-copy {
+    flex: 1;
+    min-width: 0;
+}
+
+#spotifySignInTitle {
+    margin: 0 0 12px;
+    font-size: 34px;
+    line-height: 1.15;
+}
+
+#spotifySignInStatus {
+    margin: 0;
+    color: #c7d8dc;
+    font-size: 22px;
+    line-height: 1.45;
+}
+
+#spotifyPairingCode {
+    display: inline-block;
+    margin-top: 16px;
+    padding: 8px 16px;
+    border: 1px solid #35515a;
+    border-radius: 8px;
+    background: #101517;
+    color: #95f1fc;
+    font: 700 34px ui-monospace, monospace;
+    letter-spacing: 0.14em;
+}
+
+#spotifyPairingQr {
+    flex: 0 0 240px;
+}
+
+#spotifyPairingQr img {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+#spotifySignInButtons .button {
+    box-sizing: border-box;
+    grid-row: 1;
+    padding: 10px;
+    border: 1px solid #35515a;
+    font: 650 23px/1.2 system-ui, sans-serif;
+    color: #a8f0fa;
+}
+
+#spotifySignInButtons [data-cabinet-key="1"] { grid-column: 1; }
+#spotifySignInButtons [data-cabinet-key="2"] { grid-column: 2; }
+#spotifySignInButtons .button:disabled { opacity: 0.65; }
+#spotifySignInButtons .button:active,
+#spotifySignInButtons .button.active { color: #102024; }
+#spotifySignInButtons .button:focus-visible { outline: 2px solid #eff6f7; outline-offset: 4px; }
+#spotifySignInButtons .button[hidden],
+#spotifyPairingCode[hidden] { display: none; }
 
 #textInputDisplay {
             display: none; /* Initially hidden */
@@ -25,29 +113,27 @@ body {
 .jubeat-cabinet {
     width: 768px;
     height: 1360px;
-    background-color: #1a1a1a; /* Darker panel for cabinet */
+    background: #141c20;
     display: flex;
     flex-direction: column;
     align-items: center;
-    border: 4px solid #222; /* Border for a polished look */
+    border: 4px solid #2a3b42;
     position: relative;
-    box-shadow: 0px 0px 20px rgba(0, 255, 255, 0.5); /* Neon glow effect */
-	font-family: sans-serif;
+    box-shadow: 0 0 28px #63e5f52e;
 }
 
 /* Info display section */
 .infodisplay {
     width: 768px;
     height: 464px;
-    background-color: #1e1e2e; /* Dark, blue-toned panel */
+    background: radial-gradient(ellipse at top, #1a363d, #11191d 85%);
     padding: 20px;
     box-sizing: border-box;
     display: flex;
     align-items: center;
     gap: 20px;
     color: #f0f0f0;
-    border-bottom: 4px solid #333;
-    text-shadow: 0px 0px 5px rgba(0, 255, 255, 0.5); /* Slight glow */
+    border-bottom: 4px solid #2a3b42;
 }
 
 .track-image {
@@ -104,7 +190,7 @@ height: 168px;
 .button {
     width: 160px;
     height: 160px;
-    background-color: #222; /* Dark base color for buttons */
+    background-color: #20292e;
     display: flex;
     flex-direction: column;
     justify-content: center;
@@ -117,13 +203,7 @@ height: 168px;
     user-select: none;
     transition: background-color 0.3s, transform 0.1s;
     text-align: center;
-    box-shadow: inset 0px 0px 10px rgba(0, 255, 255, 0.2);
-}
-
-.playback-choice {
-    background-color: #00566d;
-    color: #00e5ff;
-    box-shadow: inset 0px 0px 10px rgba(0, 229, 255, 0.35);
+    box-shadow: inset 0 0 0 1px #8fd8e126;
 }
 
 .playback-choice-label {
@@ -149,13 +229,19 @@ height: 168px;
 }
 
 .button:hover {
-    background-color: #333;
+    background-color: #2b383f;
     transform: scale(1.05); /* Slight scaling on hover */
 }
 
+.button:active,
 .button.active {
     background-color: #00e5ff; /* Aqua color on active */
     box-shadow: 0px 0px 15px rgba(0, 229, 255, 0.8); /* Glow effect */
+}
+
+.button:active .playback-choice-label,
+.button.active .playback-choice-label {
+    color: #102024;
 }
 
 .button-artwork {

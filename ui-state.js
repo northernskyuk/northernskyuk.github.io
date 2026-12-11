@@ -51,6 +51,7 @@ const setButtonLabel = (button, label) => {
     labelElement.className = 'playback-choice-label';
     labelElement.textContent = label;
     button.replaceChildren(labelElement);
+    button.classList.remove('active');
     button.dataset.deviceId = '';
     button.style.display = 'flex';
     button.style.visibility = '';
@@ -59,9 +60,6 @@ const setButtonLabel = (button, label) => {
 const hidePlaybackChoiceLabels = () => {
     document.querySelectorAll('.playback-choice-label').forEach(label => {
         label.style.display = 'none';
-    });
-    document.querySelectorAll('.playback-choice').forEach(button => {
-        button.classList.remove('playback-choice');
     });
 };
 
@@ -100,6 +98,7 @@ const showConnectDevices = async () => {
         delete button.dataset.trackUri;
         delete button.dataset.retryConnect;
     });
+    addDeviceSelectorActions(buttons);
 
     try {
         const { devices } = await fetchSpotifyDevices();
@@ -110,8 +109,6 @@ const showConnectDevices = async () => {
             button.classList.add('connect-device');
             button.title = `${device.type}${device.is_active ? ' (active)' : ''}`;
         });
-        addDeviceSelectorBackButton(buttons);
-
         if (!devices.length) {
             setButtonLabel(buttons[0], 'NO DEVICES FOUND');
         }
@@ -120,19 +117,22 @@ const showConnectDevices = async () => {
         console.error('Error fetching Spotify devices:', error);
         setButtonLabel(buttons[0], 'RETRY CONNECT');
         buttons[0].dataset.retryConnect = 'true';
-        addDeviceSelectorBackButton(buttons);
         document.getElementById('connectMessage').textContent = 'Spotify Connect devices unavailable';
     }
 };
 
-const addDeviceSelectorBackButton = (buttons) => {
+const addDeviceSelectorActions = (buttons) => {
     const backButton = buttons[12];
-    backButton.replaceChildren();
     backButton.dataset.selectorBack = 'true';
-    backButton.classList.add('playback-choice');
     setButtonLabel(backButton, 'BACK');
     backButton.onclick = null;
     backButton.title = 'Return without changing playback device';
+
+    const signOutButton = buttons[13];
+    signOutButton.dataset.selectorSignOut = 'true';
+    setButtonLabel(signOutButton, 'SIGN OUT');
+    signOutButton.onclick = null;
+    signOutButton.title = 'Sign out of Spotify on this cabinet';
 };
 
 const showDeviceSelector = async () => {
@@ -144,13 +144,13 @@ const showDeviceSelector = async () => {
         delete button.dataset.trackUri;
         delete button.dataset.deviceId;
         delete button.dataset.playbackMode;
-        button.classList.remove('playback-choice', 'connect-device');
+        button.classList.remove('active', 'connect-device');
     });
 
     const browserButton = buttons[0];
     setButtonLabel(browserButton, 'CABINET');
     browserButton.dataset.playbackMode = 'browser';
-    browserButton.classList.add('playback-choice');
+    addDeviceSelectorActions(buttons);
     document.getElementById('connectMessage').style.display = 'block';
 
     try {
@@ -159,15 +159,13 @@ const showDeviceSelector = async () => {
             const button = buttons[index + 1];
             setButtonLabel(button, device.name);
             button.dataset.deviceId = device.id;
-            button.classList.add('connect-device', 'playback-choice');
+            button.classList.add('connect-device');
             button.title = `${device.type}${device.is_active ? ' (active)' : ''}`;
         });
-        addDeviceSelectorBackButton(buttons);
         document.getElementById('connectMessage').textContent = 'Choose a playback device';
     } catch (error) {
         console.error('Error fetching Spotify devices:', error);
         setButtonLabel(buttons[1], 'DEVICES UNAVAILABLE');
-        addDeviceSelectorBackButton(buttons);
         document.getElementById('connectMessage').textContent = 'Spotify Connect devices unavailable';
     }
     document.getElementById('connectMessage').style.display = 'block';
@@ -251,8 +249,9 @@ function bindSearchControlButtons() {
     }
 }
 
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('DOMContentLoaded', async () => {
     initInputHandling();
+    if (!(await spotifyAuthReady)) return;
     const playbackMode = localStorage.getItem(PLAYBACK_MODE_KEY);
     if (!playbackMode) {
         showPlaybackChoice();

@@ -1,7 +1,7 @@
 const fetchWithRefresh = async (url, options = {}) => {
     const authHeaders = await getAuthHeaders(options.headers || {});
     if (!authHeaders) {
-        await redirectToSpotifyAuthorize('missing_or_expired_token_for_api');
+        showSpotifySignIn();
         throw new Error('No valid Spotify access token available');
     }
 
@@ -12,13 +12,13 @@ const fetchWithRefresh = async (url, options = {}) => {
     if (response.status === 401) {
         const refreshed = await refreshAccessToken(true);
         if (!refreshed) {
-            await redirectToSpotifyAuthorize('refresh_failed_after_401');
+            showSpotifySignIn();
             throw new Error('Spotify token refresh failed after 401');
         }
 
         const refreshedHeaders = await getAuthHeaders(options.headers || {});
         if (!refreshedHeaders) {
-            await redirectToSpotifyAuthorize('missing_token_after_refresh');
+            showSpotifySignIn();
             throw new Error('No valid Spotify access token after refresh');
         }
 

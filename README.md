@@ -6,6 +6,6 @@ The cabinet uses the standard `1234/qwer/asdf/zxcv` mapping. This works with dev
 
 The first 12 tiles show upcoming queue items. A short press skips forward through the existing queue to the selected slot. A mouse or touch hold plays the item immediately and can replace the queue. Keyboard queue presses use the short-press behavior by default. Set `ENABLE_KEYBOARD_LONG_PRESS` in `input-handling.js` to enable keyboard takeover.
 
-Initial Spotify sign-in may require a keyboard. The app stores a refresh token for subsequent sessions.
+Choose **Sign in on your phone** on tile 1 to scan a QR code and authorize Spotify from your phone. Compare the confirmation code shown on both screens, then confirm on the cabinet. **Sign in here** on tile 2 opens Spotify in the cabinet browser. To sign out, hold Play and select **Sign out** on the second tile in the bottom row (`x`).
 
 See the [architecture guide](docs/ARCHITECTURE.md) for script load order, playback routing, and troubleshooting.

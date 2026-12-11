@@ -1,0 +1,24 @@
+{
+    "name": "jubeat-spotify-pairing",
+    "main": "pairing.mjs",
+    "compatibility_date": "2026-12-11",
+    "workers_dev": true,
+    "preview_urls": false,
+    "vars": {
+        "CABINET_ORIGIN": "https://northernskyuk.github.io",
+        "SPOTIFY_CLIENT_ID": "b8aa6c40699b4bfa9ea2436a2dd92657",
+        "SPOTIFY_REDIRECT_URI": "https://jubeat-spotify-pairing.marclong88.workers.dev/spotify/callback"
+    },
+    "d1_databases": [{
+        "binding": "DB",
+        "database_name": "jubeat-spotify-pairing",
+        "database_id": "4e5dfd21-2741-4cde-8ad1-ac2d42049c4f",
+        "migrations_dir": "migrations"
+    }],
+    "ratelimits": [{
+        "name": "PAIRING_RATE_LIMITER",
+        "namespace_id": "176401",
+        "simple": { "limit": 15, "period": 60 }
+    }],
+    "triggers": { "crons": ["*/5 * * * *"] }
+}

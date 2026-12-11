@@ -4,6 +4,7 @@
 <meta name="google-site-verification" content="S9a6BWDT-nJptpBNj5a7XkKv0UFwHw2ukRRVk7kQ8F4" />
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="spotify-pairing-origin" content="https://jubeat-spotify-pairing.marclong88.workers.dev">
     <title>Jubeat Jukebox</title>
 	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
 	<link rel="stylesheet" href="style.css">
@@ -11,6 +12,8 @@
 </head>
 <body>
 <script src="spotifyauth.js"></script>
+<script defer src="vendor/qrcode-generator.js"></script>
+<script defer src="phone-sign-in.js"></script>
 <script src="spotifyapi.js"></script>
 <script src="search.js"></script>
 <script src="ui-state.js"></script>
@@ -20,6 +23,14 @@
     <div class="jubeat-cabinet">
         <!-- Info Display Section -->
         <div id="infodisplay" class="infodisplay">
+            <section id="spotifySignIn" aria-labelledby="spotifySignInTitle">
+                <div class="spotify-sign-in-copy">
+                    <h1 id="spotifySignInTitle">Sign in to Spotify</h1>
+                    <p id="spotifySignInStatus" role="status"></p>
+                    <strong id="spotifyPairingCode" hidden></strong>
+                </div>
+                <div id="spotifyPairingQr" hidden></div>
+            </section>
    	<input type="text" id="textInputDisplay" placeholder="What are you looking for...?" />
     <div id="defaultDisplay">
 	
@@ -44,15 +55,23 @@
         <div class="gap"></div>
 
         <!-- Button Section (4x4 Grid) -->
+        <div class="button-section" id="spotifySignInButtons">
+            <button type="button" class="button" data-cabinet-key="1" id="spotifyPhoneSignIn" hidden>Sign in on your phone</button>
+            <button type="button" class="button" data-cabinet-key="2" id="spotifyBrowserSignIn">Sign in here</button>
+            <button type="button" class="button" data-cabinet-key="1" id="spotifyConfirmPairing" hidden>Confirm</button>
+            <button type="button" class="button" data-cabinet-key="2" id="spotifyCancelPairing" hidden>Back</button>
+            <button type="button" class="button" data-cabinet-key="1" id="spotifyRetrySession" hidden>Retry connection</button>
+            <button type="button" class="button" data-cabinet-key="2" id="spotifyForgetSession" hidden>Disconnect</button>
+        </div>
         <div class="button-section" id="mainButtonSection">
             <!-- 16 Button Containers -->
-            <div class="button playback-choice" id="browserPlayback">
+            <div class="button" id="browserPlayback">
                 <span class="playback-choice-label">CABINET</span>
                 <img class="button-artwork" src="" alt="Album Artwork">
                 <p class="button-track-name"></p>
                 <p class="button-artist-name"></p>
             </div>
-            <div class="button playback-choice" id="connectPlayback">
+            <div class="button" id="connectPlayback">
                 <span class="playback-choice-label">SPOTIFY CONNECT</span>
                 <img class="button-artwork" src="" alt="Album Artwork">
                 <p class="button-track-name"></p>

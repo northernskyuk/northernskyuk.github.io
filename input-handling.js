@@ -38,6 +38,8 @@ function initInputHandling() {
         event.stopImmediatePropagation();
         if (button.dataset.selectorBack) {
             window.location.reload();
+        } else if (button.dataset.selectorSignOut) {
+            document.querySelector('.jubeat-cabinet').dispatchEvent(new Event('spotify-sign-out'));
         } else if (button.dataset.retryConnect) {
             showConnectDevices();
         } else {
@@ -50,7 +52,7 @@ function initInputHandling() {
     let deviceSelectorOpened = false;
     let playKeyHeld = false;
     const startDeviceSelectorTimer = () => {
-        if (!window.playbackSetupComplete || mainButtonSection.dataset.deviceSelector) return;
+        if (!hasSpotifySession() || mainButtonSection.dataset.deviceSelector) return;
         clearDeviceSelectorTimer();
         deviceSelectorOpened = false;
         deviceSelectorTimer = setTimeout(() => {
@@ -204,6 +206,17 @@ function initInputHandling() {
     });
 
     document.addEventListener('keydown', (event) => {
+        if (document.querySelector('.jubeat-cabinet[data-sign-in]')) {
+            if (event.key !== '1' && event.key !== '2') return;
+            event.preventDefault();
+            if (event.repeat) return;
+            const button = document.querySelector(`#spotifySignInButtons [data-cabinet-key="${event.key}"]:not([hidden]):not(:disabled)`);
+            if (!button) return;
+            button.classList.add('active');
+            button.click();
+            setTimeout(() => button.classList.remove('active'), 100);
+            return;
+        }
         const key = event.key.toLowerCase();
         const searchButtonSection = document.getElementById('searchButtonSection');
         const resultsButtonSection = document.getElementById('resultsButtonSection');

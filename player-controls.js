@@ -115,7 +115,7 @@ function startConnectStatePolling() {
 
 function ensureSpotifyAuth() {
     if (!hasSpotifySession()) {
-        redirectToSpotifyAuthorize();
+        showSpotifySignIn();
         return false;
     }
     return true;
@@ -196,7 +196,7 @@ async function handleMainQueueButtonPress(button, index, isLongPress) {
 async function toggleShuffle() {
     const authHeaders = await getAuthHeaders();
     if (!authHeaders) {
-        await redirectToSpotifyAuthorize('toggle_shuffle_missing_token');
+        showSpotifySignIn();
         return;
     }
 
@@ -267,12 +267,12 @@ function bindConnectControls() {
     startConnectStatePolling();
 }
 
-window.onSpotifyWebPlaybackSDKReady = () => {
+window.onSpotifyWebPlaybackSDKReady = async () => {
     if (localStorage.getItem('spotify_playback_mode') !== 'browser') {
         return;
     }
 
-    if (!hasSpotifySession()) {
+    if (!(await spotifyAuthReady)) {
         console.warn('Spotify session not available yet; skipping SDK player initialization.');
         return;
     }
@@ -286,7 +286,7 @@ window.onSpotifyWebPlaybackSDKReady = () => {
                 return;
             }
 
-            await redirectToSpotifyAuthorize('sdk_oauth_token_unavailable');
+            showSpotifySignIn();
         },
         volume: 0.5
     });
@@ -328,7 +328,7 @@ window.onSpotifyWebPlaybackSDKReady = () => {
         localStorage.removeItem('spotify_access_token');
         const refreshed = await refreshAccessToken(true);
         if (!refreshed) {
-            await redirectToSpotifyAuthorize('sdk_authentication_error');
+            showSpotifySignIn();
         }
     });
 
