@@ -45,20 +45,29 @@ function stopProgressTimer() {
 }
 
 function renderPlaybackState(state) {
+    if (isDeviceSelectorOpen()) return;
+
     if (!state || !state.item) {
         stopProgressTimer();
+        document.getElementById('trackDetails').style.display = 'none';
+        updatePlayPauseIcon(false);
+        updateConnectMessage();
         return;
     }
 
-    const currentTrack = state.item;
-    document.getElementById('track-name').textContent = currentTrack.name;
-    document.getElementById('artist-name').textContent = currentTrack.artists[0].name;
-    document.getElementById('album-name').textContent = currentTrack.album.name;
-    currentPosition = state.progress_ms;
-    durationMs = currentTrack.duration_ms;
+    const item = state.item;
+    document.getElementById('track-name').textContent = item.name || '';
+    document.getElementById('artist-name').textContent = item.artists?.[0]?.name || item.show?.publisher || '';
+    document.getElementById('album-name').textContent = item.album?.name || item.show?.name || '';
+    currentPosition = state.progress_ms ?? 0;
+    durationMs = item.duration_ms ?? 0;
     isPlaying = state.is_playing;
     updateProgressUI(currentPosition, durationMs);
-    document.getElementById('track-image').src = currentTrack.album.images[0]?.url || '';
+    const artwork = item.album?.images?.[0]?.url || item.images?.[0]?.url;
+    const image = document.getElementById('track-image');
+    if (artwork) image.src = artwork;
+    else image.removeAttribute('src');
+    image.style.visibility = artwork ? 'visible' : 'hidden';
     document.getElementById('trackDetails').style.display = 'flex';
     document.getElementById('connectMessage').style.display = 'none';
     updatePlayPauseIcon(isPlaying);
@@ -82,8 +91,7 @@ function updateState() {
 
     window.player.getCurrentState().then(state => {
         if (!state) {
-            console.error('User is not playing music through the Web Playback SDK');
-            stopProgressTimer();
+            renderPlaybackState(null);
             return;
         }
 
@@ -296,14 +304,6 @@ window.onSpotifyWebPlaybackSDKReady = () => {
     player.addListener('player_state_changed', () => {
         updateState();
         debouncedFetchPlayQueue();
-        player.getCurrentState().then(state => {
-            if (state) {
-                updatePlayPauseIcon(!state.paused);
-            }
-        });
-
-        document.getElementById('connectMessage').style.display = 'none';
-        document.getElementById('trackDetails').style.display = 'flex';
     });
 
     player.addListener('ready', ({ device_id }) => {

@@ -29,29 +29,29 @@ function initInputHandling() {
             selectPlaybackMode('connect');
         }
     });
-    document.getElementById('mainButtonSection').addEventListener('click', (event) => {
-        const playbackButton = event.target.closest('[data-playback-mode], [data-device-id]');
-        if (playbackButton && (playbackButton.dataset.playbackMode || playbackButton.dataset.deviceId)) {
-            selectPlaybackTarget(playbackButton);
-            return;
-        }
-        const selectorBackButton = event.target.closest('[data-selector-back]');
-        if (selectorBackButton) {
-            event.preventDefault();
-            event.stopImmediatePropagation();
+    const mainButtonSection = document.getElementById('mainButtonSection');
+    mainButtonSection.addEventListener('click', (event) => {
+        if (!mainButtonSection.dataset.deviceSelector) return;
+        const button = event.target.closest('.button');
+        if (!button) return;
+
+        event.stopImmediatePropagation();
+        if (button.dataset.selectorBack) {
             window.location.reload();
-            return;
-        }
-        const deviceButton = event.target.closest('[data-device-id]');
-        if (deviceButton && deviceButton.dataset.deviceId) {
-            selectConnectDevice(deviceButton.dataset.deviceId);
+        } else if (button.dataset.retryConnect) {
+            showConnectDevices();
+        } else {
+            selectPlaybackTarget(button);
         }
     }, true);
 
     const playButton = document.getElementById('togglePlay');
     let deviceSelectorTimer = null;
     let deviceSelectorOpened = false;
+    let playKeyHeld = false;
     const startDeviceSelectorTimer = () => {
+        if (!window.playbackSetupComplete || mainButtonSection.dataset.deviceSelector) return;
+        clearDeviceSelectorTimer();
         deviceSelectorOpened = false;
         deviceSelectorTimer = setTimeout(() => {
             deviceSelectorOpened = true;
@@ -188,7 +188,7 @@ function initInputHandling() {
         button.addEventListener('contextmenu', (event) => event.preventDefault());
 
         button.addEventListener('click', (event) => {
-            if (button.dataset.setupChoice === 'true' || button.dataset.deviceId) {
+            if (!button.dataset.trackUri) {
                 return;
             }
             if (button.dataset.longPressTriggered === 'true') {
@@ -205,7 +205,6 @@ function initInputHandling() {
 
     document.addEventListener('keydown', (event) => {
         const key = event.key.toLowerCase();
-        const mainButtonSection = document.getElementById('mainButtonSection');
         const searchButtonSection = document.getElementById('searchButtonSection');
         const resultsButtonSection = document.getElementById('resultsButtonSection');
 
@@ -224,44 +223,47 @@ function initInputHandling() {
             : (isResultVisible ? document.querySelectorAll('#resultsButtonSection .button') : document.querySelectorAll('#searchButtonSection .button'));
 
         const buttonIndex = keyToButtonIndex[key];
-        if (buttonIndex !== undefined && buttons[buttonIndex]) {
-            buttons[buttonIndex].classList.add('active');
+        const button = buttons[buttonIndex];
+        if (button && button.style.display !== 'none' && button.style.visibility !== 'hidden') {
+            button.classList.add('active');
 
-            if (isMainVisible && buttonIndex < 12) {
+            if (button === playButton) {
+                playKeyHeld = true;
+                startDeviceSelectorTimer();
+                return;
+            }
+
+            if (isMainVisible && buttonIndex < 12 && button.dataset.trackUri) {
                 keyPressStartTimes[key] = Date.now();
                 return;
             }
 
-            buttons[buttonIndex].click();
-            setTimeout(() => buttons[buttonIndex].classList.remove('active'), 100);
+            button.click();
+            setTimeout(() => button.classList.remove('active'), 100);
         }
     });
 
     document.addEventListener('keyup', (event) => {
         const key = event.key.toLowerCase();
-        const mainButtonSection = document.getElementById('mainButtonSection');
-        const resultsButtonSection = document.getElementById('resultsButtonSection');
+        const startedAt = keyPressStartTimes[key];
+        delete keyPressStartTimes[key];
+        if (startedAt === undefined && !(key === 'c' && playKeyHeld)) return;
 
         const isMainVisible = mainButtonSection.style.display === 'grid' || mainButtonSection.style.display === '';
-        const isResultVisible = resultsButtonSection.style.display === 'grid';
-        const buttons = isMainVisible
-            ? document.querySelectorAll('#mainButtonSection .button')
-            : (isResultVisible ? document.querySelectorAll('#resultsButtonSection .button') : document.querySelectorAll('#searchButtonSection .button'));
-
         const buttonIndex = keyToButtonIndex[key];
-        if (buttonIndex === undefined || !buttons[buttonIndex]) {
-            return;
-        }
-
-        const button = buttons[buttonIndex];
+        const button = mainButtonSection.querySelectorAll('.button')[buttonIndex];
+        if (!button) return;
         button.classList.remove('active');
 
-        if (!(isMainVisible && buttonIndex < 12)) {
+        if (button === playButton && playKeyHeld) {
+            playKeyHeld = false;
+            clearDeviceSelectorTimer();
+            if (isMainVisible && !deviceSelectorOpened) playButton.click();
+            deviceSelectorOpened = false;
             return;
         }
 
-        const startedAt = keyPressStartTimes[key] || Date.now();
-        delete keyPressStartTimes[key];
+        if (!isMainVisible || startedAt === undefined || !button.dataset.trackUri) return;
 
         const isLongPress = ENABLE_KEYBOARD_LONG_PRESS && (Date.now() - startedAt) >= KEYBOARD_LONG_PRESS_MS;
         handleMainQueueButtonPress(button, buttonIndex, isLongPress);

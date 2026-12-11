@@ -35,7 +35,7 @@ const fetchPlayQueue = async () => {
         const response = await fetchWithRefresh(url);
         if (response.ok) {
             const queueData = await response.json();
-            populateButtons(queueData.queue.slice(0, 12));
+            populateButtons(queueData.queue?.slice(0, 12) ?? []);
         } else {
             console.error('Failed to fetch play queue:', response.statusText);
         }

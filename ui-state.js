@@ -1,4 +1,9 @@
+function isDeviceSelectorOpen() {
+    return Boolean(document.getElementById('mainButtonSection').dataset.deviceSelector);
+}
+
 function populateButtons(tracks) {
+    if (!window.playbackSetupComplete || isDeviceSelectorOpen()) return;
     const buttons = document.querySelectorAll('#mainButtonSection .button');
 
     buttons.forEach((button, index) => {
@@ -6,29 +11,23 @@ function populateButtons(tracks) {
         const artworkElement = button.querySelector('.button-artwork');
         const trackNameElement = button.querySelector('.button-track-name');
         const artistNameElement = button.querySelector('.button-artist-name');
+        const artwork = track?.album?.images?.[0]?.url || track?.images?.[0]?.url;
 
-        if (track) {
-            if (artworkElement) {
-                artworkElement.src = track.album.images[0].url;
-                artworkElement.alt = `${track.album.name} Artwork`;
-                artworkElement.style.visibility = 'visible';
-            }
-            if (trackNameElement) trackNameElement.textContent = track.name;
-            if (artistNameElement) artistNameElement.textContent = track.artists[0].name;
-
-            button.dataset.trackUri = track.uri;
-            button.style.display = 'flex';
-        } else {
-            if (trackNameElement) trackNameElement.textContent = '';
-            if (artistNameElement) artistNameElement.textContent = '';
-            if (artworkElement) {
-                artworkElement.src = '';
-                artworkElement.alt = 'No Artwork';
-                artworkElement.style.visibility = 'hidden';
-            }
-            delete button.dataset.trackUri;
-            button.style.display = 'flex';
+        if (artworkElement) {
+            if (artwork) artworkElement.src = artwork;
+            else artworkElement.removeAttribute('src');
+            artworkElement.alt = artwork ? `${track.album?.name || track.name || 'Track'} Artwork` : 'No Artwork';
+            artworkElement.style.visibility = artwork ? 'visible' : 'hidden';
         }
+        if (trackNameElement) trackNameElement.textContent = track?.name || '';
+        if (artistNameElement) artistNameElement.textContent = track?.artists?.[0]?.name || track?.show?.name || '';
+
+        if (track?.uri) {
+            button.dataset.trackUri = track.uri;
+        } else {
+            delete button.dataset.trackUri;
+        }
+        button.style.display = 'flex';
     });
 }
 
@@ -54,6 +53,7 @@ const setButtonLabel = (button, label) => {
     button.replaceChildren(labelElement);
     button.dataset.deviceId = '';
     button.style.display = 'flex';
+    button.style.visibility = '';
 };
 
 const hidePlaybackChoiceLabels = () => {
@@ -83,20 +83,22 @@ const showPlaybackChoice = () => {
         delete button.dataset.deviceId;
         delete button.dataset.trackUri;
     });
-    setButtonLabel(buttons[0], 'BROWSER PLAYBACK');
+    setButtonLabel(buttons[0], 'CABINET');
     setButtonLabel(buttons[1], 'SPOTIFY CONNECT');
     document.getElementById('connectMessage').textContent = 'Choose where Spotify should play';
     document.getElementById('connectMessage').style.display = 'block';
 };
 
 const showConnectDevices = async () => {
+    document.getElementById('mainButtonSection').dataset.deviceSelector = 'connect';
     const buttons = document.querySelectorAll('#mainButtonSection .button');
     buttons[0].removeAttribute('id');
     buttons[1].removeAttribute('id');
     buttons.forEach(button => {
-        button.style.display = 'none';
+        button.style.visibility = 'hidden';
         delete button.dataset.setupChoice;
         delete button.dataset.trackUri;
+        delete button.dataset.retryConnect;
     });
 
     try {
@@ -117,6 +119,7 @@ const showConnectDevices = async () => {
     } catch (error) {
         console.error('Error fetching Spotify devices:', error);
         setButtonLabel(buttons[0], 'RETRY CONNECT');
+        buttons[0].dataset.retryConnect = 'true';
         addDeviceSelectorBackButton(buttons);
         document.getElementById('connectMessage').textContent = 'Spotify Connect devices unavailable';
     }
@@ -133,9 +136,10 @@ const addDeviceSelectorBackButton = (buttons) => {
 };
 
 const showDeviceSelector = async () => {
+    document.getElementById('mainButtonSection').dataset.deviceSelector = 'playback';
     const buttons = document.querySelectorAll('#mainButtonSection .button');
     buttons.forEach(button => {
-        button.style.display = 'flex';
+        button.style.visibility = 'hidden';
         button.replaceChildren();
         delete button.dataset.trackUri;
         delete button.dataset.deviceId;
@@ -144,9 +148,10 @@ const showDeviceSelector = async () => {
     });
 
     const browserButton = buttons[0];
-    setButtonLabel(browserButton, 'BROWSER PLAYBACK');
+    setButtonLabel(browserButton, 'CABINET');
     browserButton.dataset.playbackMode = 'browser';
     browserButton.classList.add('playback-choice');
+    document.getElementById('connectMessage').style.display = 'block';
 
     try {
         const { devices } = await fetchSpotifyDevices();
@@ -261,6 +266,6 @@ document.addEventListener('DOMContentLoaded', () => {
         showPlaybackGrid();
     }
     bindConnectControls();
-    updateConnectMessage();
+    if (playbackMode) updateConnectMessage();
     bindSearchControlButtons();
 });

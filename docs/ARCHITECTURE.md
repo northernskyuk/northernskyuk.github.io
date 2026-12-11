@@ -20,7 +20,7 @@ This project is a static frontend app for controlling Spotify playback from a Ju
   - Search view state (`main/search/results`), filter cycling, and result rendering.
 - `player-controls.js`
   - Spotify Web Playback SDK init (`window.onSpotifyWebPlaybackSDKReady`).
-  - Player event listeners, playback controls, progress updates.
+  - SDK event listeners and Spotify Connect polling, playback controls, and progress updates.
   - Queue button behavior: short press queue-safe skip, long press takeover play.
 - `input-handling.js`
   - Cabinet key mapping (`1234/qwer/asdf/zxcv`).
@@ -28,6 +28,7 @@ This project is a static frontend app for controlling Spotify playback from a Ju
   - T9 search input behavior and search/result button listeners.
 - `ui-state.js`
   - Main queue tile population (`populateButtons`).
+  - Initial playback choice, device menus, and device selection.
   - Connect message and non-SDK UI control bindings (shuffle/volume button bindings).
 
 ## Script Load Order
@@ -46,12 +47,19 @@ This order matters because later files depend on helpers from earlier files.
 
 ## Input Model
 
-Main 12 queue tiles support two actions:
+The first 12 queue tiles support two actions:
 
-- Short press: queue-safe jump (repeated `nextTrack()` stepping).
-- Long press: takeover play (calls Web API play and may replace queue/context).
+- A short press skips forward using the SDK or the Spotify Web API, depending on playback mode.
+- A pointer hold plays the selected item immediately via the Web API and may replace the queue or playback context.
 
-For cabinet hardware, keyboard hold duration is measured between `keydown` and `keyup`.
+Cabinet keys activate the corresponding playback setup and device menu tiles. Keyboard queue takeover is disabled by default. The main Play button supports a short press to toggle playback and a 1.2-second hold to open the device selector, including through the cabinet's `c` key.
+
+## Playback Modes
+
+- **Cabinet** starts a browser player through the Web Playback SDK and transfers playback to it when ready.
+- **Spotify Connect** transfers playback to the selected device and uses the Web API for playback commands and polling.
+
+The playback mode and selected device ID are stored in `localStorage`. Selecting a playback target reloads the page so the chosen mode can initialize. Queue and now-playing renders pause while a device menu is open.
 
 ## Auth/Session Model
 
