@@ -24,6 +24,9 @@
     <div class="jubeat-cabinet">
         <!-- Info Display Section -->
         <div id="infodisplay" class="infodisplay">
+            <div class="cabinet-masthead">
+                <span id="playbackDevice" class="playback-device" hidden></span>
+            </div>
             <section id="spotifySignIn" aria-labelledby="spotifySignInTitle">
                 <div class="spotify-sign-in-copy">
                     <h1 id="spotifySignInTitle">Sign in to Spotify</h1>
@@ -32,24 +35,32 @@
                 </div>
                 <div id="spotifyPairingQr" hidden></div>
             </section>
-   	<input type="text" id="textInputDisplay" placeholder="What are you looking for...?" />
-    <div id="defaultDisplay">
-	
-	 <p id="connectMessage" class="connectMessage" style="display: block;">Search or connect from another device to start playback!</p>
-	<div id="trackDetails" class="trackDetails" style="display: none;">
-        <img class="track-image" id="track-image" src="" alt="Track Image">
-        <div class="track-details">
-            <p class="track-name" id="track-name"></p>
-            <p class="artist-name" id="artist-name">Artist Name</p>
-            <p class="album-name" id="album-name">Album Name</p>
-            <p class="track-time">
-                <span class="current-position" id="current-position">Current Position s</span> /
-                <span class="duration" id="duration">Duration s</span>
-            </p>
+            <input type="text" id="textInputDisplay" placeholder="What are you looking for?" aria-label="Search Spotify">
+            <div id="defaultDisplay">
+                <p id="connectMessage" class="connectMessage">Search or connect from another device to start playback!</p>
+                <div id="trackDetails" style="display: none;">
+                    <div class="track-hero">
+                        <img class="track-image" id="track-image" alt="Album cover">
+                        <div class="track-details">
+                            <p class="playback-state" id="playbackState">Now playing</p>
+                            <p class="track-name" id="track-name"></p>
+                            <p class="artist-name" id="artist-name"></p>
+                            <p class="album-name" id="album-name"></p>
+                        </div>
+                    </div>
+                    <div class="track-time">
+                        <span id="current-position">0:00</span>
+                        <span id="duration">0:00</span>
+                    </div>
+                    <div id="track-progress" class="track-progress" role="progressbar" aria-label="Track progress" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0">
+                        <div class="timebar-surface" aria-hidden="true">
+                            <canvas id="timebar-pixels"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <p class="cabinet-hint">Hold Play for playback devices</p>
         </div>
-    </div>
-	</div>
-</div>
 			
 
         <!-- Gap Section -->

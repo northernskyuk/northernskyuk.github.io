@@ -1,4 +1,6 @@
- function toggleSearchMode() {
+let searchPulseTimer;
+
+function toggleSearchMode(event) {
     const mainButtonSection = document.getElementById('mainButtonSection');
     const searchButtonSection = document.getElementById('searchButtonSection');
 	   const defaultDisplay = document.getElementById('defaultDisplay');
@@ -27,6 +29,15 @@ resultsButtonSection.style.display = 'none';	}
         defaultDisplay.style.display = 'block';
         textInputDisplay.style.display = 'none';
         textInputDisplay.value = ''; // Clear input on exit
+    }
+    const visibleGrid = searchButtonSection.style.display === 'grid' ? searchButtonSection : mainButtonSection;
+    const visibleSearchTile = visibleGrid.querySelector('#search2, #search');
+    document.querySelector('.button.cabinet-pulse')?.classList.remove('cabinet-pulse');
+    clearTimeout(searchPulseTimer);
+    revealCabinetGrid(visibleGrid);
+    if (event?.currentTarget && visibleSearchTile) {
+        visibleSearchTile.classList.add('cabinet-pulse');
+        searchPulseTimer = setTimeout(() => visibleSearchTile.classList.remove('cabinet-pulse'), 270);
     }
 };
  
@@ -61,6 +72,7 @@ resultsButtonSection.style.display = 'none';	}
     defaultDisplay.style.display = 'block';
     textInputDisplay.style.display = 'none';
     textInputDisplay.value = ''; // Clear input on exit
+    revealCabinetGrid(resultsButtonSection);
 };
 
 
@@ -146,4 +158,4 @@ function populateSearchButtons(results) {
         }
         button.style.display = 'flex'; // Always show the button
     });
-} 
+}

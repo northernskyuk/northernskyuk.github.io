@@ -68,11 +68,14 @@ const spotifyTokenRequest = parameters => fetch('https://accounts.spotify.com/ap
     body: new URLSearchParams({ client_id: clientId, ...parameters })
 });
 
-const pairingRequest = (path, method, credential) => fetch(new URL(path, pairingOrigin), {
-    method,
-    headers: credential ? { Authorization: 'Bearer ' + credential } : {},
-    signal: AbortSignal.timeout(15000)
-});
+const pairingRequest = (path, method, credential) => {
+    const signal = typeof window.AbortSignal?.timeout === 'function' ? AbortSignal.timeout(15000) : undefined;
+    return fetch(new URL(path, pairingOrigin), {
+        method,
+        headers: credential ? { Authorization: 'Bearer ' + credential } : {},
+        signal
+    });
+};
 
 const refreshAccessToken = async (force = false) => {
     if (!force && retrieveAccessToken()) return true;

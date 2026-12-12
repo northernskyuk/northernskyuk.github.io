@@ -27,6 +27,7 @@ function populateButtons(tracks) {
         } else {
             delete button.dataset.trackUri;
         }
+        button.toggleAttribute('data-next', index === 0 && Boolean(track?.uri));
         button.style.display = 'flex';
     });
 }
@@ -88,17 +89,21 @@ const showPlaybackChoice = () => {
 };
 
 const showConnectDevices = async () => {
-    document.getElementById('mainButtonSection').dataset.deviceSelector = 'connect';
-    const buttons = document.querySelectorAll('#mainButtonSection .button');
+    const grid = document.getElementById('mainButtonSection');
+    grid.dataset.deviceSelector = 'connect';
+    const buttons = grid.querySelectorAll('.button');
     buttons[0].removeAttribute('id');
     buttons[1].removeAttribute('id');
     buttons.forEach(button => {
         button.style.visibility = 'hidden';
+        delete button.dataset.next;
         delete button.dataset.setupChoice;
         delete button.dataset.trackUri;
         delete button.dataset.retryConnect;
     });
     addDeviceSelectorActions(buttons);
+    document.getElementById('trackDetails').style.display = 'none';
+    revealCabinetGrid(grid);
 
     try {
         const { devices } = await fetchSpotifyDevices();
@@ -136,11 +141,13 @@ const addDeviceSelectorActions = (buttons) => {
 };
 
 const showDeviceSelector = async () => {
-    document.getElementById('mainButtonSection').dataset.deviceSelector = 'playback';
-    const buttons = document.querySelectorAll('#mainButtonSection .button');
+    const grid = document.getElementById('mainButtonSection');
+    grid.dataset.deviceSelector = 'playback';
+    const buttons = grid.querySelectorAll('.button');
     buttons.forEach(button => {
         button.style.visibility = 'hidden';
         button.replaceChildren();
+        delete button.dataset.next;
         delete button.dataset.trackUri;
         delete button.dataset.deviceId;
         delete button.dataset.playbackMode;
@@ -151,7 +158,9 @@ const showDeviceSelector = async () => {
     setButtonLabel(browserButton, 'CABINET');
     browserButton.dataset.playbackMode = 'browser';
     addDeviceSelectorActions(buttons);
+    document.getElementById('trackDetails').style.display = 'none';
     document.getElementById('connectMessage').style.display = 'block';
+    revealCabinetGrid(grid);
 
     try {
         const { devices } = await fetchSpotifyDevices();

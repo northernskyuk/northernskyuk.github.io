@@ -61,10 +61,27 @@
         phone.disabled = true;
         browser.hidden = true;
         status.textContent = 'Creating a pairing link…';
+        let response;
         try {
-            const response = await pairingRequest('/pairings', 'POST');
-            if (!response.ok) throw new Error('Pairing unavailable');
+            response = await pairingRequest('/pairings', 'POST');
+        } catch (error) {
+            const timedOut = error.name === 'TimeoutError' || error.name === 'AbortError';
+            reset(timedOut ? 'The phone pairing service timed out. Try again.' : 'The cabinet could not reach the phone pairing service. Try again or sign in here.');
+            return;
+        }
+        if (!response.ok) {
+            reset(response.status === 429 ? 'Too many pairing attempts. Wait a minute and try again.' : 'The phone pairing service returned an error (' + response.status + '). Try again or sign in here.');
+            return;
+        }
+
+        try {
             attempt = await response.json();
+            if (!attempt.id || !attempt.credential || !attempt.url) throw new Error('Incomplete pairing');
+        } catch {
+            reset('The phone pairing service returned an invalid reply. Try again.');
+            return;
+        }
+        try {
             const code = qrcode(0, 'M');
             code.addData(attempt.url);
             code.make();
@@ -79,7 +96,7 @@
             status.textContent = 'Scan the QR code with your phone to sign in.';
             poll(attempt);
         } catch {
-            reset('Could not start phone sign-in. Try again or sign in here.');
+            reset('The cabinet could not display the QR code. Try reloading or sign in here.');
         }
     });
 

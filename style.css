@@ -10,9 +10,9 @@ body {
     justify-content: center;
     align-items: center;
     height: 100vh;
-    background: #101517;
-    color: #eff6f7;
-    font-family: system-ui, sans-serif;
+    background: #101312;
+    color: #edf1ed;
+    font-family: "Bahnschrift", "Segoe UI", system-ui, sans-serif;
 }
 
 #spotifySignIn,
@@ -20,7 +20,7 @@ body {
     display: none;
 }
 
-.jubeat-cabinet[data-sign-in] :is(#defaultDisplay, #textInputDisplay, #mainButtonSection, #searchButtonSection, #resultsButtonSection) {
+.jubeat-cabinet[data-sign-in] :is(#defaultDisplay, #textInputDisplay, #mainButtonSection, #searchButtonSection, #resultsButtonSection, .playback-device, .cabinet-hint) {
     display: none !important;
 }
 
@@ -29,15 +29,18 @@ body {
 }
 
 #spotifySignIn {
+    position: relative;
     box-sizing: border-box;
     width: 100%;
+    margin-block: auto;
     padding: 28px;
     gap: 24px;
     align-items: center;
     border: 1px solid #35515a;
     border-top: 3px solid #63e5f5;
     border-radius: 12px;
-    background: #1a2428;
+    background: #1a2622;
+    overflow: hidden;
     box-shadow: 0 12px 24px #0004;
 }
 
@@ -85,6 +88,20 @@ body {
     height: auto;
 }
 
+#spotifySignIn:has(#spotifyPairingQr:not([hidden]))::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(110deg, transparent 15%, #75f5e33b 47%, transparent 77%);
+    animation: pairing-sweep .56s ease-out both;
+}
+
+@keyframes pairing-sweep {
+    from { transform: translateX(-100%); }
+    to { transform: translateX(100%); }
+}
+
 #spotifySignInButtons .button {
     box-sizing: border-box;
     grid-row: 1;
@@ -97,32 +114,33 @@ body {
 #spotifySignInButtons [data-cabinet-key="1"] { grid-column: 1; }
 #spotifySignInButtons [data-cabinet-key="2"] { grid-column: 2; }
 #spotifySignInButtons .button:disabled { opacity: 0.65; }
-#spotifySignInButtons .button:active,
-#spotifySignInButtons .button.active { color: #102024; }
 #spotifySignInButtons .button:focus-visible { outline: 2px solid #eff6f7; outline-offset: 4px; }
 #spotifySignInButtons .button[hidden],
 #spotifyPairingCode[hidden] { display: none; }
 
 #textInputDisplay {
-            display: none; /* Initially hidden */
-            width: 100%;
-            font-size: 24px;
-            padding: 10px;
-            border: none;
-            background-color: #333;
-            color: #f0f0f0;
-        }
+    display: none;
+    box-sizing: border-box;
+    width: 100%;
+    margin-block: auto;
+    padding: 14px;
+    border: 1px solid #597368;
+    border-radius: 5px;
+    background: #101a17;
+    color: inherit;
+    font: inherit;
+    font-size: 24px;
+}
 
 /* Jubeat cabinet styling */
 .jubeat-cabinet {
     width: 768px;
     height: 1360px;
     flex: none;
-    background: #141c20;
+    background: #181b19;
     display: flex;
     flex-direction: column;
     align-items: center;
-    border: 4px solid #2a3b42;
     position: relative;
     box-shadow: 0 0 28px #63e5f52e;
 }
@@ -131,54 +149,128 @@ body {
 .infodisplay {
     width: 768px;
     height: 464px;
-    background: radial-gradient(ellipse at top, #1a363d, #11191d 85%);
-    padding: 20px;
+    flex: none;
+    position: relative;
+    background: radial-gradient(ellipse at 68% 0%, #29453d, #17211f 58%, #171c19);
+    padding: 22px 25px 15px;
     box-sizing: border-box;
     display: flex;
+    flex-direction: column;
+    gap: 12px;
+    border-bottom: 4px solid #403d30;
+}
+
+.infodisplay::before {
+    position: absolute;
+    inset: 0 0 auto;
+    height: 3px;
+    background: linear-gradient(90deg, #365b51, #79ecf5 39%, #54978f 76%, #36514a);
+    content: "";
+}
+
+.cabinet-masthead,
+.track-time {
+    display: flex;
     align-items: center;
-    gap: 20px;
-    color: #f0f0f0;
-    border-bottom: 4px solid #2a3b42;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.cabinet-masthead { min-height: 36px; justify-content: flex-end; }
+.playback-device {
+    max-width: 55%;
+    overflow: hidden;
+    padding: 7px 12px;
+    border: 1px solid #597368;
+    border-radius: 5px;
+    background: #172421;
+    color: #bde9e3;
+    font-size: 15px;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+.playback-device::before { content: "●"; color: #79ecf5; margin-right: 7px; }
+.cabinet-hint { margin: 0; color: #a9b6b3; font-size: 14px; }
+#defaultDisplay { margin-block: auto; }
+
+.track-hero {
+    --cover-size: 252px;
+    display: grid;
+    grid-template-columns: var(--cover-size) minmax(0, 1fr);
+    align-items: center;
+    gap: 26px;
 }
 
 .track-image {
-    width: 300px;
-    height: 300px;
+    box-sizing: border-box;
+    width: var(--cover-size);
+    height: var(--cover-size);
     object-fit: cover;
-    border-radius: 8px;
-    background-color: #333;
-    box-shadow: 0px 0px 10px rgba(255, 255, 255, 0.1);
-	
-}
-
-.track-details {
-    margin-left: 10px;
-	display: flex;
-    flex-direction: column;
-    justify-content: center;
-    flex: 1;
+    border: 1px solid #bad2c66b;
+    border-radius: 7px;
+    box-shadow: 0 8px 24px #0008;
 }
 
 .gap {
-height: 168px;
+    flex: 0 0 138px;
+    width: 100%;
+    background: linear-gradient(180deg, #282a21 1px, #1f221b 2px, #181b19 80%);
+}
+
+.playback-state {
+    margin: 0;
+    color: #79ecf5;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: .18em;
+    text-transform: uppercase;
 }
 
 .track-name {
-    font-size: 24px;
-    font-weight: bold;
-    margin: 0;
-    color: #00e5ff; /* Vibrant aqua color */
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+    margin: 8px 0 7px;
+    font-size: 50px;
+    font-weight: 750;
+    line-height: 1;
+    letter-spacing: -.04em;
 }
 
-.artist-name, .album-name, .track-time {
-    font-size: 18px;
-    margin: 5px 0;
-    color: #d0d0d0;
+.artist-name, .album-name {
+    margin: 0;
+    overflow: hidden;
+    color: #c3d1cb;
+    font-size: 22px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
+.album-name { font-size: 16px; color: #a9b6b3; }
 
 .track-time {
-    font-size: 16px;
-    color: #aaa;
+    margin: 12px 0 5px;
+    font: 600 13px ui-monospace, monospace;
+    color: #c0cec8;
+}
+
+.track-progress {
+    box-sizing: border-box;
+    height: 56px;
+    padding: 5px;
+    border: 1px solid #415951;
+    border-radius: 4px;
+    background: #111a19;
+}
+.timebar-surface {
+    position: relative;
+    height: 44px;
+}
+#timebar-pixels {
+    position: absolute;
+    display: block;
+    image-rendering: pixelated;
 }
 
 /* Button section layout */
@@ -193,9 +285,14 @@ height: 168px;
 
 /* Button styling */
 .button {
+    position: relative;
+    box-sizing: border-box;
     width: 160px;
     height: 160px;
-    background-color: #20292e;
+    padding: 7px;
+    overflow: hidden;
+    border: 1px solid #52625a;
+    background: linear-gradient(180deg, #27322e, #202823);
     display: flex;
     flex-direction: column;
     justify-content: center;
@@ -203,12 +300,12 @@ height: 168px;
     gap: 5px;
     font-size: 24px;
     color: #f0f0f0; /* Light text color */
-    border-radius: 4px;
+    border-radius: 7px;
     cursor: pointer;
     user-select: none;
-    transition: background-color 0.3s, transform 0.1s;
+    transition: border-color .15s;
     text-align: center;
-    box-shadow: inset 0 0 0 1px #8fd8e126;
+    box-shadow: inset 0 1px 0 #acc6b42c, inset 0 -3px 0 #121814;
 }
 
 .playback-choice-label {
@@ -234,24 +331,56 @@ height: 168px;
 }
 
 .button:hover {
-    background-color: #2b383f;
-    transform: scale(1.05); /* Slight scaling on hover */
+    border-color: #a1cec0;
 }
+
+.button[data-next] { border-color: #79ecf5; }
 
 .button:active,
-.button.active {
-    background-color: #00e5ff; /* Aqua color on active */
-    box-shadow: 0px 0px 15px rgba(0, 229, 255, 0.8); /* Glow effect */
+.button.active,
+.button.cabinet-pulse {
+    border-color: #79ecf5;
+    box-shadow: inset 0 0 14px #79ecf577;
 }
 
-.button:active .playback-choice-label,
-.button.active .playback-choice-label {
-    color: #102024;
+.button:active::after,
+.button.active::after,
+.button.cabinet-pulse::after {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: radial-gradient(circle, #a8faff88, #2babc030 50%, transparent 72%);
+    animation: tile-spark .27s ease-out both;
+    content: "";
+}
+
+@keyframes tile-spark {
+    from { opacity: 1; transform: scale(.38); }
+    to { opacity: 0; transform: scale(1.06); }
+}
+
+.grid-reveal .button::before {
+    position: absolute;
+    inset: 0;
+    content: "";
+    background: linear-gradient(180deg, #79ecf54a, transparent 65%);
+    pointer-events: none;
+    animation: tile-reveal .23s ease-out both;
+}
+@keyframes tile-reveal {
+    from { opacity: 1; transform: translateY(-100%); }
+    to { opacity: 0; transform: translateY(90%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .button:active::after, .button.active::after, .button.cabinet-pulse::after, .grid-reveal .button::before,
+    #spotifySignIn:has(#spotifyPairingQr:not([hidden]))::after { animation: none; }
+    .grid-reveal .button::before, #spotifySignIn:has(#spotifyPairingQr:not([hidden]))::after { display: none; }
 }
 
 .button-artwork {
-    width: 60px;
-    height: 60px;
+    width: 82px;
+    height: 82px;
     object-fit: cover;
     border-radius: 4px;
     box-shadow: 0px 0px 5px rgba(255, 255, 255, 0.2);
@@ -272,23 +401,23 @@ height: 168px;
 .button-track-name,
 .button-artist-name {
     margin: 0;
-    font-size: 12px;
+    font-size: 15px;
     line-height: 1.2;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
     width: 100%;
-    color: #00e5ff; /* Aqua color for track details */
+    color: #edf1ed;
 }
 
+.button-track-name { font-weight: 700; }
+.button-artist-name { color: #a9b6b3; font-size: 13px; }
 .button i {
     font-size: 36px; 
     color: #00e5ff;
 }
 
-.trackDetails {
-width:100%;
-}
+#trackDetails { flex-direction: column; }
 
 .connectMessage {
 width: 100%;
